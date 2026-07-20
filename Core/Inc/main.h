@@ -65,8 +65,8 @@ extern DMA_HandleTypeDef hdma_usart1_tx;
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-#define ENCODER_CS_Pin GPIO_PIN_9
-#define ENCODER_CS_GPIO_Port GPIOB
+#define ENCODER_CS_Pin GPIO_PIN_4
+#define ENCODER_CS_GPIO_Port GPIOA
 
 /* USER CODE BEGIN Private defines */
 typedef  uint8_t          u8;

@@ -19,6 +19,7 @@ typedef struct
 
 void Electrical_Angle_Generator(ENCODER_STRUCT *p);
 void Calculate_Encoder_Data(ENCODER_STRUCT *p);
+u16 SPI_ReadTLE5012B(void);
 
 #endif 
 

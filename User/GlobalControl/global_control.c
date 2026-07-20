@@ -24,7 +24,6 @@ extern volatile u16 LedTaskTim;
 extern volatile u16 LcdTaskTim;
 extern volatile u16 KeyTaskTim;
 extern volatile u16 UsartTaskTim;
-extern u16 SPI_ReadTLE5012B(void);
 extern osSemaphoreId_t LedSemaphore;
 extern osSemaphoreId_t KeySemaphore;
 extern osSemaphoreId_t UsartSemaphore;
