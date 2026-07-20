@@ -37,37 +37,90 @@ void Electrical_Angle_Generator(ENCODER_STRUCT *p)
   * 返回参数:
   * 说    明: 
   */
-u16 SPI_ReadTLE5012B(void)
+//u16 SPI_ReadTLE5012B(void)
+//{
+//    u16 data;
+//    u8 rx[2] = {0};
+//    u8 tx[2] = {0x80, 0x00};
+//    HAL_StatusTypeDef status;
+
+//    /* PB9??,????? */
+//    HAL_GPIO_WritePin(ENCODER_CS_GPIO_Port,ENCODER_CS_Pin,GPIO_PIN_RESET);
+
+//    status = HAL_SPI_TransmitReceive(
+//        &hspi1,
+//        tx,
+//        rx,
+//        2,
+//        10
+//    );
+
+//    /* PB9??,?????? */
+//    HAL_GPIO_WritePin(ENCODER_CS_GPIO_Port,ENCODER_CS_Pin,GPIO_PIN_SET);
+
+//    if (status != HAL_OK)
+//    {
+//        return 0;
+//    }
+
+//    data = ((u16)rx[0] << 8) | rx[1];
+//    data >>= 3;
+
+//    return data;
+//}
+
+static HAL_StatusTypeDef TLE5012B_Transfer16(u16 tx_data, u16 *rx_data)
 {
-    u16 data;
-    u8 rx[2] = {0};
-    u8 tx[2] = {0x80, 0x00};
+    u8 tx[2];
+    u8 rx[2];
     HAL_StatusTypeDef status;
 
-    /* PB9??,????? */
-    HAL_GPIO_WritePin(ENCODER_CS_GPIO_Port,ENCODER_CS_Pin,GPIO_PIN_RESET);
+    tx[0] = (u8)(tx_data >> 8);
+    tx[1] = (u8)(tx_data & 0x00FF);
 
-    status = HAL_SPI_TransmitReceive(
-        &hspi1,
-        tx,
-        rx,
-        2,
-        10
-    );
+    rx[0] = 0;
+    rx[1] = 0;
 
-    /* PB9??,?????? */
-    HAL_GPIO_WritePin(ENCODER_CS_GPIO_Port,ENCODER_CS_Pin,GPIO_PIN_SET);
+    status = HAL_SPI_TransmitReceive(&hspi1, tx, rx, 2, 10);
+
+    if (status == HAL_OK)
+    {
+        *rx_data = ((u16)rx[0] << 8) | rx[1];
+    }
+
+    return status;
+}
+
+u16 SPI_ReadTLE5012B(void)
+{
+    static u16 last_angle = 0;
+    u16 rx_word = 0;
+    u16 raw_angle = 0;
+    HAL_StatusTypeDef status;
+
+    HAL_GPIO_WritePin(ENCODER_CS_GPIO_Port, ENCODER_CS_Pin, GPIO_PIN_RESET);
+
+    status = TLE5012B_Transfer16(0x8021, &rx_word);
+
+    if (status == HAL_OK)
+    {
+        status = TLE5012B_Transfer16(0xFFFF, &rx_word);
+    }
+
+    HAL_GPIO_WritePin(ENCODER_CS_GPIO_Port, ENCODER_CS_Pin, GPIO_PIN_SET);
 
     if (status != HAL_OK)
     {
-        return 0;
+        return last_angle;
     }
 
-    data = ((u16)rx[0] << 8) | rx[1];
-    data >>= 3;
+    raw_angle = rx_word & 0x7FFF;
+    last_angle = raw_angle >> 3;
 
-    return data;
+    return last_angle;
 }
+
+
 void Calculate_Encoder_Data(ENCODER_STRUCT *p)
 {
 	if(p->Dir == 1)                                                         //判断编码器方向  
