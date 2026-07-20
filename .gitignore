@@ -1,0 +1,25 @@
+# Build outputs
+MDK-ARM/G474/
+tmp/
+
+# Keil / ARM generated files
+*.axf
+*.bin
+*.crf
+*.d
+*.dep
+*.hex
+*.htm
+*.lnp
+*.lst
+*.map
+*.o
+
+# User/session local files
+*.uvguix.*
+.vscode/
+.agents/
+
+# OS files
+Thumbs.db
+Desktop.ini
